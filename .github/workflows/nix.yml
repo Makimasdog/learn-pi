@@ -155,7 +155,10 @@ jobs:
     needs:
       - pin
       - build
-    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.pin.outputs.updated == 'true' }}
+    # fork note: only the upstream repository auto-commits the pin. On a fork this
+    # job is skipped, otherwise every sync with upstream collides with an extra
+    # "chore: update Nix model catalog pin" commit.
+    if: ${{ github.repository_owner == 'earendil-works' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.pin.outputs.updated == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
