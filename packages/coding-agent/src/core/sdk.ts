@@ -30,6 +30,7 @@ import {
 	createCodingTools,
 	createEditTool,
 	createFindTool,
+	createGitTool,
 	createGrepTool,
 	createLsTool,
 	createPowerShellTool,
@@ -143,6 +144,7 @@ export {
 	createWriteTool,
 	createGrepTool,
 	createFindTool,
+	createGitTool,
 	createLsTool,
 	createPowerShellTool,
 };

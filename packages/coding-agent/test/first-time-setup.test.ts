@@ -4,7 +4,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { shouldRunFirstTimeSetup } from "../src/cli/startup-ui.ts";
-import { ENV_AGENT_DIR } from "../src/config.ts";
+import { APP_NAME, ENV_AGENT_DIR } from "../src/config.ts";
 import { KeybindingsManager } from "../src/core/keybindings.ts";
 import { SettingsManager } from "../src/core/settings-manager.ts";
 import {
@@ -41,8 +41,10 @@ describe("shouldRunFirstTimeSetup", () => {
 		}
 	});
 
-	it("returns true when experimental, default agent dir, and no settings.json", () => {
-		expect(shouldRunFirstTimeSetup(settingsPath)).toBe(true);
+	it("runs only for the official distribution, with experimental enabled, default agent dir, and no settings.json", () => {
+		// A rebrand sets piConfig.name, and the dialog is skipped on purpose: its opt-in sends analytics to
+		// Earendil, so a fork or rebrand must not collect under that identity.
+		expect(shouldRunFirstTimeSetup(settingsPath)).toBe(APP_NAME === "pi");
 	});
 
 	it("returns false when experimental features are disabled", () => {

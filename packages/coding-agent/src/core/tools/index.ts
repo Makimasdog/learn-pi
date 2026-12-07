@@ -27,6 +27,18 @@ export {
 	type FindToolOptions,
 } from "./find.ts";
 export {
+	createGitTool,
+	createGitToolDefinition,
+	type GitAction,
+	type GitOperations,
+	type GitRunResult,
+	type GitStatusEntry,
+	type GitToolDetails,
+	type GitToolInput,
+	type GitToolOptions,
+	parseGitStatus,
+} from "./git.ts";
+export {
 	createGrepTool,
 	createGrepToolDefinition,
 	type GrepOperations,
@@ -34,6 +46,15 @@ export {
 	type GrepToolInput,
 	type GrepToolOptions,
 } from "./grep.ts";
+export {
+	createHttpTool,
+	createHttpToolDefinition,
+	type HttpOperations,
+	type HttpResponse,
+	type HttpToolDetails,
+	type HttpToolInput,
+	type HttpToolOptions,
+} from "./http.ts";
 export {
 	createLsTool,
 	createLsToolDefinition,
@@ -84,15 +105,16 @@ import type { ToolDefinition } from "../extensions/types.ts";
 import { type BashToolOptions, createBashTool, createBashToolDefinition } from "./bash.ts";
 import { createEditTool, createEditToolDefinition, type EditToolOptions } from "./edit.ts";
 import { createFindTool, createFindToolDefinition, type FindToolOptions } from "./find.ts";
+import { createGitTool, createGitToolDefinition, type GitToolOptions } from "./git.ts";
 import { createGrepTool, createGrepToolDefinition, type GrepToolOptions } from "./grep.ts";
+import { createHttpTool, createHttpToolDefinition, type HttpToolOptions } from "./http.ts";
 import { createLsTool, createLsToolDefinition, type LsToolOptions } from "./ls.ts";
 import { createPowerShellTool, createPowerShellToolDefinition, type PowerShellToolOptions } from "./powershell.ts";
 import { createReadTool, createReadToolDefinition, type ReadToolOptions } from "./read.ts";
 import { createWriteTool, createWriteToolDefinition, type WriteToolOptions } from "./write.ts";
-
 export type Tool = AgentTool<any>;
 export type ToolDef = ToolDefinition<any, any>;
-export type ToolName = "read" | "bash" | "powershell" | "edit" | "write" | "grep" | "find" | "ls";
+export type ToolName = "read" | "bash" | "powershell" | "edit" | "write" | "grep" | "find" | "git" | "ls" | "http";
 export const allToolNames: Set<ToolName> = new Set([
 	"read",
 	"bash",
@@ -101,7 +123,9 @@ export const allToolNames: Set<ToolName> = new Set([
 	"write",
 	"grep",
 	"find",
+	"git",
 	"ls",
+	"http",
 ]);
 
 export interface ToolsOptions {
@@ -112,7 +136,9 @@ export interface ToolsOptions {
 	edit?: EditToolOptions;
 	grep?: GrepToolOptions;
 	find?: FindToolOptions;
+	git?: GitToolOptions;
 	ls?: LsToolOptions;
+	http?: HttpToolOptions;
 }
 
 export function createToolDefinition(toolName: ToolName, cwd: string, options?: ToolsOptions): ToolDef {
@@ -131,8 +157,12 @@ export function createToolDefinition(toolName: ToolName, cwd: string, options?: 
 			return createGrepToolDefinition(cwd, options?.grep);
 		case "find":
 			return createFindToolDefinition(cwd, options?.find);
+		case "git":
+			return createGitToolDefinition(cwd, options?.git);
 		case "ls":
 			return createLsToolDefinition(cwd, options?.ls);
+		case "http":
+			return createHttpToolDefinition(cwd, options?.http);
 		default:
 			throw new Error(`Unknown tool name: ${toolName}`);
 	}
@@ -154,8 +184,12 @@ export function createTool(toolName: ToolName, cwd: string, options?: ToolsOptio
 			return createGrepTool(cwd, options?.grep);
 		case "find":
 			return createFindTool(cwd, options?.find);
+		case "git":
+			return createGitTool(cwd, options?.git);
 		case "ls":
 			return createLsTool(cwd, options?.ls);
+		case "http":
+			return createHttpTool(cwd, options?.http);
 		default:
 			throw new Error(`Unknown tool name: ${toolName}`);
 	}
@@ -167,6 +201,7 @@ export function createCodingToolDefinitions(cwd: string, options?: ToolsOptions)
 		createBashToolDefinition(cwd, options?.bash),
 		createEditToolDefinition(cwd, options?.edit),
 		createWriteToolDefinition(cwd, options?.write),
+		createHttpToolDefinition(cwd, options?.http),
 	];
 }
 
@@ -175,6 +210,7 @@ export function createReadOnlyToolDefinitions(cwd: string, options?: ToolsOption
 		createReadToolDefinition(cwd, options?.read),
 		createGrepToolDefinition(cwd, options?.grep),
 		createFindToolDefinition(cwd, options?.find),
+		createGitToolDefinition(cwd, options?.git),
 		createLsToolDefinition(cwd, options?.ls),
 	];
 }
@@ -188,7 +224,9 @@ export function createAllToolDefinitions(cwd: string, options?: ToolsOptions): R
 		write: createWriteToolDefinition(cwd, options?.write),
 		grep: createGrepToolDefinition(cwd, options?.grep),
 		find: createFindToolDefinition(cwd, options?.find),
+		git: createGitToolDefinition(cwd, options?.git),
 		ls: createLsToolDefinition(cwd, options?.ls),
+		http: createHttpToolDefinition(cwd, options?.http),
 	};
 }
 
@@ -206,6 +244,7 @@ export function createReadOnlyTools(cwd: string, options?: ToolsOptions): Tool[]
 		createReadTool(cwd, options?.read),
 		createGrepTool(cwd, options?.grep),
 		createFindTool(cwd, options?.find),
+		createGitTool(cwd, options?.git),
 		createLsTool(cwd, options?.ls),
 	];
 }
@@ -219,6 +258,8 @@ export function createAllTools(cwd: string, options?: ToolsOptions): Record<Tool
 		write: createWriteTool(cwd, options?.write),
 		grep: createGrepTool(cwd, options?.grep),
 		find: createFindTool(cwd, options?.find),
+		git: createGitTool(cwd, options?.git),
 		ls: createLsTool(cwd, options?.ls),
+		http: createHttpTool(cwd, options?.http),
 	};
 }

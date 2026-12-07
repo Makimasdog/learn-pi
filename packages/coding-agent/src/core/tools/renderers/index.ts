@@ -11,6 +11,7 @@ import type { ToolName } from "../index.ts";
 import { createShellRenderers } from "./bash.ts";
 import { editRenderers } from "./edit.ts";
 import { findRenderers } from "./find.ts";
+import { gitRenderers } from "./git.ts";
 import { grepRenderers } from "./grep.ts";
 import { lsRenderers } from "./ls.ts";
 import { readRenderers } from "./read.ts";
@@ -22,6 +23,7 @@ export {
 	createShellRenderers,
 	editRenderers,
 	findRenderers,
+	gitRenderers,
 	grepRenderers,
 	lsRenderers,
 	readRenderers,
@@ -38,7 +40,11 @@ export function createAllToolRenderers(): Record<ToolName, ToolRenderers> {
 		write: writeRenderers,
 		grep: grepRenderers,
 		find: findRenderers,
+		git: gitRenderers,
 		ls: lsRenderers,
+		// http has no custom presentation yet; an empty entry satisfies the exhaustive
+		// ToolName record and falls back to the default renderer.
+		http: {},
 	};
 }
 

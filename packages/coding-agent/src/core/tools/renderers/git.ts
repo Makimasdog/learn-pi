@@ -1,0 +1,75 @@
+/**
+ * Presentation for the git tool.
+ *
+ * Renderers live apart from the implementation so a process that only displays tool output does not
+ * load the execution path or its typebox parameter schema. `git.ts` spreads these into its
+ * definition, so the tool's public shape is unchanged.
+ */
+
+import { Text } from "@earendil-works/pi-tui";
+import { keyHint } from "../../../modes/interactive/components/keybinding-hints.ts";
+import type { Theme } from "../../../modes/interactive/theme/theme.ts";
+import type { ToolDefinition, ToolRenderResultOptions } from "../../extensions/types.ts";
+import type { GitToolDetails } from "../git.ts";
+import { getTextOutput, str } from "../render-utils.ts";
+import { DEFAULT_MAX_BYTES, formatSize } from "../truncate.ts";
+
+function formatGitCall(
+	args: { action?: string; path?: string; ref?: string; limit?: number; stat?: boolean } | undefined,
+	theme: Theme,
+): string {
+	const action = str(args?.action) ?? "";
+	let command = `git ${action || "?"}`;
+	if (args?.stat) command += " --stat";
+	if (args?.ref) command += ` ${args.ref}`;
+	if (args?.limit !== undefined) command += ` -n ${args.limit}`;
+	let text = theme.fg("toolTitle", theme.bold(command));
+	const path = str(args?.path);
+	if (path) text += theme.fg("toolOutput", ` ${path}`);
+	return text;
+}
+
+function formatGitResult(
+	result: {
+		content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>;
+		details?: GitToolDetails;
+	},
+	options: ToolRenderResultOptions,
+	theme: Theme,
+	showImages: boolean,
+): string {
+	const output = getTextOutput(result, showImages).trim();
+	let text = "";
+	if (output) {
+		const lines = output.split("\n");
+		const maxLines = options.expanded ? lines.length : 20;
+		const displayLines = lines.slice(0, maxLines);
+		const remaining = lines.length - maxLines;
+		text += `\n${displayLines.map((line) => theme.fg("toolOutput", line)).join("\n")}`;
+		if (remaining > 0) {
+			text += `${theme.fg("muted", `\n... (${remaining} more lines,`)} ${keyHint("app.tools.expand", "to expand")}${theme.fg("muted", ")")}`;
+		}
+	}
+
+	const truncation = result.details?.truncation;
+	if (truncation?.truncated || result.details?.rawOutputTruncated) {
+		const limit = truncation
+			? `${formatSize(truncation.maxBytes ?? DEFAULT_MAX_BYTES)} limit`
+			: `${formatSize(DEFAULT_MAX_BYTES)} limit`;
+		text += `\n${theme.fg("warning", `[Truncated: ${limit}]`)}`;
+	}
+	return text;
+}
+
+export const gitRenderers: Pick<ToolDefinition<any, any>, "renderCall" | "renderResult"> = {
+	renderCall(args, theme, context) {
+		const text = (context.lastComponent as Text | undefined) ?? new Text("", 0, 0);
+		text.setText(formatGitCall(args as any, theme));
+		return text;
+	},
+	renderResult(result, options, theme, context) {
+		const text = (context.lastComponent as Text | undefined) ?? new Text("", 0, 0);
+		text.setText(formatGitResult(result as any, options, theme, context.showImages));
+		return text;
+	},
+};

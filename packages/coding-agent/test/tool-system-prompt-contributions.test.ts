@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { bashToolSystemPromptContribution, createBashToolDefinition } from "../src/core/tools/bash.ts";
 import { createEditToolDefinition, editToolSystemPromptContribution } from "../src/core/tools/edit.ts";
 import { createFindToolDefinition, findToolSystemPromptContribution } from "../src/core/tools/find.ts";
+import { createGitToolDefinition, gitToolSystemPromptContribution } from "../src/core/tools/git.ts";
 import { createGrepToolDefinition, grepToolSystemPromptContribution } from "../src/core/tools/grep.ts";
 import { createLsToolDefinition, lsToolSystemPromptContribution } from "../src/core/tools/ls.ts";
 import {
@@ -19,6 +20,7 @@ const cases = [
 	["write", writeToolSystemPromptContribution, createWriteToolDefinition],
 	["grep", grepToolSystemPromptContribution, createGrepToolDefinition],
 	["find", findToolSystemPromptContribution, createFindToolDefinition],
+	["git", gitToolSystemPromptContribution, createGitToolDefinition],
 	["ls", lsToolSystemPromptContribution, createLsToolDefinition],
 ] as const;
 
