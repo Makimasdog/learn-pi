@@ -418,6 +418,11 @@ export interface ExtensionToolContext extends ExtensionContext {
 	 * errors come back as `isError: true`.
 	 */
 	executeTool(name: string, args: unknown, options?: ExecuteToolOptions): Promise<AgentToolCallOutcome>;
+	/**
+	 * Base options for the session system prompt. A tool that runs a child agent rebuilds the prompt
+	 * with its own tool set instead of inheriting declarations it cannot call.
+	 */
+	getSystemPromptOptions(): BuildSystemPromptOptions;
 }
 
 /**
